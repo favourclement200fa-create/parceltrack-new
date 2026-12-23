@@ -358,3 +358,16 @@ function changeLanguage(language){
 </script>
 </body>
 </html>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const SUPABASE_URL = "https://uslxeqtfrprkspiyghmo.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_fecnsvNNKlZQuhlCdwBw2A_RCsMlqps";
+
+const parcelDatabase = supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_ANON_KEY
+);
+
+console.log("ParcelTrack database connection initialized.");
+</script>
