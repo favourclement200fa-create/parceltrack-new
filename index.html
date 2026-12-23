@@ -371,3 +371,17 @@ const parcelDatabase = supabase.createClient(
 
 console.log("ParcelTrack database connection initialized.");
 </script>
+<script>
+(async function () {
+  const { data, error } = await parcelDatabase.rpc(
+    "track_shipment",
+    { p_tracking_code: "PT-TEST-0000" }
+  );
+
+  if (error) {
+    console.error("Supabase connection test failed:", error);
+  } else {
+    console.log("Supabase connection successful!", data);
+  }
+})();
+</script>
