@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#081426"><title>My ParcelTrack Account</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#081426;--panel:#12243c;--panel2:#1b3553;--text:#f7f9fc;--muted:#a9bdd3;--line:#2b4260;--blue:#20a9df;--gold:#f2bd59}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px Arial,sans-serif}
+a{color:inherit;text-decoration:none}.wrap{width:min(1080px,92%);margin:auto}
+header{border-bottom:1px solid var(--line);background:#081426;position:sticky;top:0;z-index:3}
+nav{min-height:72px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-size:22px;font-weight:900;letter-spacing:-.5px}.brand span{color:var(--blue)}
+nav a,button{cursor:pointer}.navlink{padding:10px 14px;border:1px solid var(--line);border-radius:9px}
+main{padding:38px 0 70px}.intro{margin-bottom:25px}.eyebrow{color:var(--blue);font-size:11px;letter-spacing:2px;font-weight:bold}
+h1{font-size:clamp(30px,5vw,44px);margin:10px 0}h2{margin-top:0}p{color:var(--muted);line-height:1.6}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:24px;margin-bottom:18px}
+input,button{font:inherit}input{width:100%;padding:14px;margin:7px 0 13px;border:1px solid var(--line);border-radius:9px;background:#09182a;color:white}
+label{font-size:13px;color:#c8d7e8}.btn{padding:13px 17px;border:0;border-radius:9px;background:linear-gradient(120deg,#159ecb,#376fe0);color:white;font-weight:bold}
+.btn.secondary{background:var(--panel2);border:1px solid var(--line)}.btn.danger{background:#963e48}
+.actions{display:flex;gap:9px;flex-wrap:wrap}.muted{color:var(--muted);font-size:12px}
+#app{display:none}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}.tab{padding:11px 15px;background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:9px}
+.tab.active{background:#14547a;border-color:var(--blue)}.statgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.stat{padding:18px;background:var(--panel2);border-radius:12px}.stat b{font-size:24px;display:block}.stat small{color:var(--muted)}
+.ship{padding:17px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;margin:12px 0}
+.shiptop{display:flex;justify-content:space-between;gap:12px;align-items:center}.status{background:#164b62;color:#8ee0ff;padding:6px 10px;border-radius:30px;font-size:11px;font-weight:bold}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.row span{display:block;color:var(--muted);font-size:11px}.row b{font-size:13px;overflow-wrap:anywhere}
+.notice{padding:13px;border-radius:9px;background:#18334c;color:#d8eaf8;margin:12px 0}.error{color:#ff9b9b}.success{color:#9ae9b7}
+.avatar{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(140deg,#1ca8d7,#385fd4);font-size:23px;font-weight:bold;margin-bottom:14px}
+.hidden{display:none!important}
+@media(max-width:700px){.grid{grid-template-columns:1fr}.card{padding:18px}.statgrid{grid-template-columns:1fr 1fr}.shiptop{align-items:flex-start;flex-direction:column}}
+</style></head>
+<body>
+<header><div class="wrap"><nav><a class="brand" href="index.html">✈ <span>ParcelTrack</span></a><a class="navlink" href="index.html">← Back to website</a></nav></div></header>
+<main class="wrap">
+<section id="authArea">
+ <div class="intro"><div class="eyebrow">CUSTOMER PORTAL</div><h1>Your shipments, all in one place.</h1><p>Sign in to view your deliveries, check shipment progress and manage your account.</p></div>
+ <div class="grid">
+  <div class="card">
+   <h2 id="authTitle">Sign in</h2><p id="authDescription">Welcome back. Enter your account details.</p>
+   <form id="authForm">
+    <div id="nameField" class="hidden"><label for="fullName">Full name</label><input id="fullName" maxlength="120" autocomplete="name" placeholder="Your full name"></div>
+    <label for="email">Email address</label><input id="email" type="email" required autocomplete="email" placeholder="you@example.com">
+    <label for="password">Password</label><input id="password" type="password" required minlength="8" autocomplete="current-password" placeholder="At least 8 characters">
+    <button class="btn" id="authSubmit" type="submit">Sign in</button>
+   </form>
+   <div class="actions" style="margin-top:14px"><button class="btn secondary" id="toggleAuth" type="button">Create an account</button><button class="btn secondary" id="forgot" type="button">Forgot password?</button></div>
+   <p id="authMessage" aria-live="polite"></p>
+  </div>
+  <div class="card"><div class="eyebrow">ACCOUNT BENEFITS</div><h2>Everything in one dashboard</h2>
+   <p>• Your shipment list and latest statuses</p><p>• Delivery origin and destination details</p><p>• A personal profile and contact information</p><p>• Secure access to shipments registered to your verified email address</p>
+   <div class="notice">For privacy, you can only see shipments assigned to your own verified customer email.</div>
+  </div>
+ </div>
+</section>
+<section id="app">
+ <div class="intro"><div class="eyebrow">MY PARCELTRACK</div><h1 id="welcome">Welcome</h1><p>Manage your account and follow your deliveries.</p></div>
+ <div class="tabs"><button class="tab active" data-tab="overview">Overview</button><button class="tab" data-tab="shipments">My shipments</button><button class="tab" data-tab="profile">My profile</button><button class="tab" id="logout">Sign out</button></div>
+ <section id="overview" class="tabpage">
+  <div class="card"><h2>Account overview</h2><div class="statgrid"><div class="stat"><b id="shipmentCount">0</b><small>Total shipments</small></div><div class="stat"><b id="transitCount">0</b><small>In progress</small></div><div class="stat"><b id="deliveredCount">0</b><small>Delivered</small></div></div></div>
+  <div class="card"><h2>Recent shipments</h2><div id="recentShipments">Loading your shipments…</div></div>
+ </section>
+ <section id="shipments" class="tabpage hidden"><div class="card"><h2>My shipments</h2><p>Shipments created for your verified account email appear here.</p><div id="allShipments">Loading…</div></div></section>
+ <section id="profile" class="tabpage hidden">
+  <div class="card"><div class="avatar" id="avatarInitials">PT</div><h2>My profile</h2><p class="muted">Your email address is used to match shipments to your account.</p>
+   <form id="profileForm"><label for="profileName">Full name</label><input id="profileName" maxlength="120" required>
+    <label for="profilePhone">Phone number</label><input id="profilePhone" type="tel" maxlength="30" placeholder="Optional">
+    <label for="profileEmail">Email address</label><input id="profileEmail" disabled>
+    <button class="btn" type="submit">Save profile</button></form><p id="profileMessage"></p>
+  </div>
+ </section>
+</section>
+</main>
+<script>
+const SUPABASE_URL="https://uslxeqtfrprkspiyghmo.supabase.co";
+const SUPABASE_KEY="sb_publishable_fecnsvNNKlZQuhlCdwBw2A_RCsMlqps";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let currentUser=null,customerShipments=[];
+const $=id=>document.getElementById(id);
+function message(id,text,kind=""){const el=$(id);el.textContent=text;el.className=kind;}
+function safe(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function setMode(signup){$("authTitle").textContent=signup?"Create your account":"Sign in";$("authDescription").textContent=signup?"Register with your email to access shipments assigned to you.":"Welcome back. Enter your account details.";$("nameField").classList.toggle("hidden",!signup);$("fullName").required=signup;$("authSubmit").textContent=signup?"Create account":"Sign in";$("toggleAuth").textContent=signup?"I already have an account":"Create an account";$("password").autocomplete=signup?"new-password":"current-password";$("authForm").dataset.mode=signup?"signup":"login";message("authMessage","");}
+$("toggleAuth").addEventListener("click",()=>setMode($("authForm").dataset.mode!=="signup"));
+$("authForm").addEventListener("submit",async e=>{
+ e.preventDefault();const signup=$("authForm").dataset.mode==="signup";const email=$("email").value.trim().toLowerCase(),password=$("password").value;
+ $("authSubmit").disabled=true;message("authMessage",signup?"Creating your account…":"Signing in…");
+ try{
+  if(signup){
+   const {data,error}=await db.auth.signUp({email,password,options:{data:{full_name:$("fullName").value.trim()}}});
+   if(error)throw error;
+   if(!data.session){message("authMessage","Account created. Check your email and confirm your address, then return here to sign in.","success");return;}
+   currentUser=data.user;await openAccount();
+  }else{
+   const {data,error}=await db.auth.signInWithPassword({email,password});if(error)throw error;
+   currentUser=data.user;await openAccount();
+  }
+ }catch(err){message("authMessage",err.message||"Unable to continue. Please try again.","error");}
+ finally{$("authSubmit").disabled=false;}
+});
+$("forgot").addEventListener("click",async()=>{
+ const email=$("email").value.trim();if(!email){message("authMessage","Enter your email address first.","error");return;}
+ const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
+ message("authMessage",error?error.message:"If this email is registered, a password reset link will be sent.","success");
+});
+async function openAccount(){
+ if(!currentUser)return;
+ $("authArea").classList.add("hidden");$("app").style.display="block";
+ $("welcome").textContent="Welcome, "+(currentUser.user_metadata?.full_name||currentUser.email?.split("@")[0]||"Customer");
+ $("profileEmail").value=currentUser.email||"";
+ const {error:claimError}=await db.rpc("claim_customer_shipments");
+ if(claimError && !/verify your email/i.test(claimError.message))console.warn("Shipment account linking:",claimError.message);
+ await loadProfile();await loadShipments();
+}
+async function loadProfile(){
+ const {data,error}=await db.from("customer_profiles").select("full_name,phone").eq("user_id",currentUser.id).maybeSingle();
+ if(error)throw error;
+ const fullName=data?.full_name||currentUser.user_metadata?.full_name||"";
+ $("profileName").value=fullName;$("profilePhone").value=data?.phone||"";
+ $("avatarInitials").textContent=(fullName.trim().split(/\s+/).map(x=>x[0]).join("").slice(0,2)||"PT").toUpperCase();
+}
+async function loadShipments(){
+ $("recentShipments").textContent="Loading…";$("allShipments").textContent="Loading…";
+ const {data,error}=await db.from("shipments").select("id,recipient_name,pickup_location,delivery_location,transport_type,package_description,package_weight_kg,package_quantity,expected_arrival,status,created_at,updated_at").eq("customer_user_id",currentUser.id).order("created_at",{ascending:false});
+ if(error){$("recentShipments").textContent="Unable to load shipments: "+error.message;$("allShipments").textContent="Unable to load shipments.";return;}
+ customerShipments=data||[];
+ const delivered=customerShipments.filter(s=>(s.status||"").toLowerCase()==="delivered").length;
+ $("shipmentCount").textContent=customerShipments.length;$("deliveredCount").textContent=delivered;$("transitCount").textContent=customerShipments.length-delivered;
+ $("recentShipments").innerHTML=customerShipments.length?customerShipments.slice(0,3).map(shipCard).join(""):"<div class='notice'>No shipments are linked to your account yet. If a sender has created one for your verified email, refresh this page after confirming your email address.</div>";
+ $("allShipments").innerHTML=customerShipments.length?customerShipments.map(shipCard).join(""):"<div class='notice'>No shipments found for this account.</div>";
+}
+function shipCard(s){return "<article class='ship'><div class='shiptop'><strong>"+safe(s.recipient_name||"Your shipment")+"</strong><span class='status'>"+safe(s.status||"Pending")+"</span></div><div class='row'><div><span>FROM</span><b>"+safe(s.pickup_location)+"</b></div><div><span>TO</span><b>"+safe(s.delivery_location)+"</b></div><div><span>TRANSPORT</span><b>"+safe(s.transport_type)+"</b></div><div><span>EXPECTED ARRIVAL</span><b>"+safe(s.expected_arrival?new Date(s.expected_arrival).toLocaleString():"Not provided")+"</b></div></div></article>";}
+$("profileForm").addEventListener("submit",async e=>{
+ e.preventDefault();const full_name=$("profileName").value.trim(),phone=$("profilePhone").value.trim()||null;
+ const {error}=await db.from("customer_profiles").upsert({user_id:currentUser.id,full_name,phone,updated_at:new Date().toISOString()},{onConflict:"user_id"});
+ if(error){message("profileMessage",error.message,"error");return;}
+ $("welcome").textContent="Welcome, "+full_name;$("avatarInitials").textContent=(full_name.split(/\s+/).map(x=>x[0]).join("").slice(0,2)||"PT").toUpperCase();
+ message("profileMessage","Your profile has been saved.","success");
+});
+document.querySelectorAll("[data-tab]").forEach(btn=>btn.addEventListener("click",()=>{
+ document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b===btn));
+ document.querySelectorAll(".tabpage").forEach(p=>p.classList.toggle("hidden",p.id!==btn.dataset.tab));
+}));
+$("logout").addEventListener("click",async()=>{await db.auth.signOut();location.reload();});
+db.auth.getSession().then(async({data,error})=>{if(error)console.error(error);if(data.session){currentUser=data.session.user;try{await openAccount();}catch(e){console.error(e);message("authMessage","Could not load your account: "+e.message,"error");}}else setMode(false);});
+</script>
+</body></html>
