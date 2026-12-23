@@ -8,6 +8,7 @@
 <title>ParcelTrack | Global Logistics</title>
 <link rel="preconnect" href="https://images.unsplash.com">
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 :root{
   --bg:#071321;--panel:#101f31;--panel2:#172a40;--text:#f5f8fc;
@@ -78,7 +79,7 @@ h1{font-size:clamp(38px,5vw,64px);line-height:1.04;letter-spacing:-2px;margin:17
 .flight{fill:none;stroke:#2cb9ec;stroke-width:2;stroke-dasharray:6 7;opacity:.8}
 .flight.alt{stroke:#e6ad49}
 .plane{fill:#f5c45e;stroke:#071321;stroke-width:.8}
-.map-foot{display:flex;gap:15px;flex-wrap:wrap;justify-content:center;color:var(--muted);font-size:11px}
+#shipmentMap{height:360px;border-radius:12px;margin-top:15px;z-index:1}.location-list{margin-top:15px;color:var(--muted);font-size:12px;line-height:1.7}.map-foot{display:flex;gap:15px;flex-wrap:wrap;justify-content:center;color:var(--muted);font-size:11px}
 .services{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
 .service{overflow:hidden;border:1px solid var(--line);background:var(--panel);border-radius:15px}
 .service img{width:100%;height:190px;object-fit:cover;display:block}
@@ -215,6 +216,8 @@ footer{border-top:1px solid var(--line);padding:30px 0;color:var(--muted);font-s
         <g><path class="plane" d="M-12 -5 L-2 -3 5 -12 9 -12 6 -2 14 2 14 5 5 4 1 11 -3 11 -1 3 -12 0Z"/><animateMotion dur="20s" begin="-4s" repeatCount="indefinite" rotate="auto"><mpath href="#r4"/></animateMotion></g>
         <g><path class="plane" d="M-12 -5 L-2 -3 5 -12 9 -12 6 -2 14 2 14 5 5 4 1 11 -3 11 -1 3 -12 0Z"/><animateMotion dur="12s" begin="-3s" repeatCount="indefinite" rotate="auto"><mpath href="#r5"/></animateMotion></g>
       </svg>
+      <div id="shipmentMap" aria-label="Live shipment route map"></div>
+      <div id="shipmentLocations" class="location-list">Enter a tracking code to view its recorded route and location pins.</div>
       <div class="map-foot"><span>● North America</span><span>● Europe</span><span>● Asia</span><span>● South America</span><span>● Oceania</span></div>
     </div>
   </div>
@@ -272,15 +275,56 @@ footer{border-top:1px solid var(--line);padding:30px 0;color:var(--muted);font-s
 <footer>
   <div class="container footer-row">
     <div><strong style="color:var(--text)">ParcelTrack</strong><br>International shipment tracking website.</div>
-    <div>© <span id="year"></span> ParcelTrack. All rights reserved.<br>Map routes are illustrative, not live GPS or airline tracking.</div>
+    <div>© <span id="year"></span> ParcelTrack. All rights reserved.<br>Shipment pins show the latest locations recorded by the administrator; they are not automatic GPS tracking.</div>
   </div>
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 const SUPABASE_URL = "https://uslxeqtfrprkspiyghmo.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_fecnsvNNKlZQuhlCdwBw2A_RCsMlqps";
 const parcelDatabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+let shipmentMap = null;
+let shipmentMapLayer = null;
+let lastTrackingCode = "";
+function renderShipmentMap(locations, pickup, delivery) {
+  const mapBox = document.getElementById("shipmentMap");
+  if (!shipmentMap) {
+    shipmentMap = L.map(mapBox).setView([20, 0], 2);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 19, attribution: "&copy; OpenStreetMap contributors"
+    }).addTo(shipmentMap);
+    shipmentMapLayer = L.layerGroup().addTo(shipmentMap);
+  }
+  shipmentMapLayer.clearLayers();
+  const valid = (locations || []).filter(p => Number.isFinite(Number(p.latitude)) && Number.isFinite(Number(p.longitude)));
+  valid.forEach((p, i) => {
+    L.marker([Number(p.latitude), Number(p.longitude)]).addTo(shipmentMapLayer)
+      .bindPopup("<strong>" + escapeHtml(p.city + ", " + p.country) + "</strong><br>" + escapeHtml(p.status) + "<br>" + new Date(p.created_at).toLocaleString());
+  });
+  if (valid.length > 1) {
+    L.polyline(valid.map(p => [Number(p.latitude), Number(p.longitude)]), {color:"#159ecb",weight:4}).addTo(shipmentMapLayer);
+  }
+  const latest = valid[valid.length - 1];
+  if (latest) shipmentMap.setView([Number(latest.latitude), Number(latest.longitude)], 5);
+  else shipmentMap.setView([20,0],2);
+  setTimeout(() => shipmentMap.invalidateSize(), 100);
+  const list = document.getElementById("shipmentLocations");
+  list.replaceChildren();
+  if (!valid.length) {
+    list.textContent = "No exact location has been recorded yet. The administrator must add the first location.";
+    return;
+  }
+  valid.slice().reverse().forEach(p => {
+    const line=document.createElement("div");
+    line.textContent = p.status + " — " + p.city + ", " + p.country + " — " + new Date(p.created_at).toLocaleString();
+    list.appendChild(line);
+  });
+}
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
 
 document.getElementById("year").textContent = new Date().getFullYear();
 
@@ -320,6 +364,16 @@ function addRow(parent, label, value) {
   parent.appendChild(row);
 }
 
+setInterval(async () => {
+  if (!lastTrackingCode) return;
+  try {
+    const {data,error}=await parcelDatabase.rpc("track_shipment",{p_tracking_code:lastTrackingCode});
+    if (error || !data) return;
+    const s=Array.isArray(data)?data[0]:data;
+    if (s) renderShipmentMap(s.locations || [], s.pickup_location, s.delivery_location);
+  } catch(e) { console.warn("Tracking refresh failed",e); }
+}, 30000);
+
 document.getElementById("trackingForm").addEventListener("submit", async event => {
   event.preventDefault();
   const code = document.getElementById("trackingCode").value.trim();
@@ -349,6 +403,7 @@ document.getElementById("trackingForm").addEventListener("submit", async event =
     result.appendChild(heading);
 
     addRow(result, "Shipment status", shipment.status);
+    addRow(result, "Last updated", shipment.updated_at ? new Date(shipment.updated_at).toLocaleString() : null);
     addRow(result, "Recipient", shipment.recipient_name);
     addRow(result, "Pickup location", shipment.pickup_location);
     addRow(result, "Delivery location", shipment.delivery_location);
@@ -357,6 +412,8 @@ document.getElementById("trackingForm").addEventListener("submit", async event =
     addRow(result, "Package weight", shipment.package_weight_kg == null ? null : shipment.package_weight_kg + " kg");
     addRow(result, "Quantity", shipment.package_quantity);
     addRow(result, "Expected arrival", shipment.expected_arrival);
+    renderShipmentMap(shipment.locations || [], shipment.pickup_location, shipment.delivery_location);
+    lastTrackingCode = code;
   } catch (error) {
     console.error("ParcelTrack tracking error:", error);
     result.textContent = "Unable to check the shipment right now. Please try again.";
