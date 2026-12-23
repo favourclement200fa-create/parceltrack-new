@@ -78,6 +78,25 @@ textarea{min-height:80px;resize:vertical}
 </form>
 </div>
 <div class="card">
+<h2>Update shipment location</h2>
+<p class="small">Select a shipment, enter the actual city, country and map coordinates, then save. The receiver's tracking map will update automatically.</p>
+<form id="locationForm">
+<label for="locationShipment">Shipment</label><select id="locationShipment" required><option value="">Load shipments first</option></select>
+<div class="field-grid">
+<div><label for="locationCity">Current city</label><input id="locationCity" required placeholder="e.g. London"></div>
+<div><label for="locationCountry">Current country</label><input id="locationCountry" required placeholder="e.g. United Kingdom"></div>
+</div>
+<div class="field-grid">
+<div><label for="locationLat">Latitude</label><input id="locationLat" type="number" step="any" min="-90" max="90" required placeholder="51.5072"></div>
+<div><label for="locationLng">Longitude</label><input id="locationLng" type="number" step="any" min="-180" max="180" required placeholder="-0.1276"></div>
+</div>
+<label for="locationStatus">Shipment status</label>
+<select id="locationStatus" required><option>Shipment created</option><option>Picked up</option><option>In transit</option><option>At sorting facility</option><option>Customs clearance</option><option>Out for delivery</option><option>Delivered</option><option>Delayed</option></select>
+<label for="locationNotes">Update notes (optional)</label><textarea id="locationNotes" placeholder="Additional shipment update"></textarea>
+<button id="saveLocationBtn" type="submit">Save location update</button><p id="locationError" role="alert"></p>
+</form>
+</div>
+<div class="card">
 <h2>Existing Shipments</h2>
 <div id="shipments">Loading shipments...</div>
 </div>
