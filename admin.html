@@ -155,7 +155,8 @@ async function createShipment(event){
  if(weightValue!==""&&(!Number.isFinite(Number(weightValue))||Number(weightValue)<0)){error.textContent="Enter a valid package weight.";return;}
  const arrival=arrivalValue?new Date(arrivalValue).toISOString():null;
  const args={
-  p_recipient_name:document.getElementById("recipientName").value.trim(),\n  p_recipient_email:document.getElementById("recipientEmail").value.trim().toLowerCase(),
+  p_recipient_name:document.getElementById("recipientName").value.trim(),
+  p_recipient_email:document.getElementById("recipientEmail").value.trim().toLowerCase(),
   p_recipient_phone:(document.getElementById("recipientPhone").value.trim() ? document.getElementById("phoneCode").value + document.getElementById("recipientPhone").value.trim().replace(/^0+/, "") : null),
   p_pickup_location:document.getElementById("pickupLocation").value.trim(),
   p_delivery_location:document.getElementById("deliveryLocation").value.trim(),
