@@ -11,14 +11,20 @@ body{margin:0;background:#081426;color:white;font-family:Arial,sans-serif;paddin
 main{max-width:650px;margin:40px auto}
 .card{background:#12243c;padding:25px;border-radius:15px;margin-bottom:20px}
 h1{color:#55b8ff}
-input,button{width:100%;padding:14px;margin:9px 0;border-radius:8px;border:0;font-size:16px}
-input{background:#f1f5f9;color:#111}
-button{background:#087ee5;color:white;font-weight:bold}
-button:disabled{opacity:.5}
+input,button,select,textarea{width:100%;padding:14px;margin:7px 0 12px;border-radius:8px;border:0;font-size:16px}
+input,select,textarea{background:#f1f5f9;color:#111}
+button{background:#087ee5;color:white;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.5;cursor:wait}
 .small{color:#a9bdd3;font-size:13px}
 #dashboard{display:none}
 #error{color:#ff8888}
+.success{color:#8ef0b0;overflow-wrap:anywhere}
 .shipment{background:#1b3553;padding:14px;border-radius:9px;margin:10px 0;overflow-wrap:anywhere}
+.field-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:520px){.field-grid{grid-template-columns:1fr}}
+label{display:block;color:#c7d7e8;font-size:13px;margin-top:5px}
+textarea{min-height:80px;resize:vertical}
+#trackingResult{display:none;background:#0b382b;border:1px solid #23875f;padding:14px;border-radius:9px;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -42,6 +48,33 @@ button:disabled{opacity:.5}
 <p>You are logged in successfully.</p>
 <button onclick="loadShipments()">Refresh Shipments</button>
 <button onclick="logout()" style="background:#b83232">Log Out</button>
+</div>
+<div class="card">
+<h2>Create Shipment</h2>
+<p class="small">Create a shipment and generate a private tracking code for the customer. Copy the code before leaving this page; it is shown only once.</p>
+<form id="createShipmentForm">
+<label for="recipientName">Recipient name *</label>
+<input id="recipientName" required maxlength="200" placeholder="Full name">
+<div class="field-grid">
+<div><label for="recipientPhone">Recipient phone</label><input id="recipientPhone" type="tel" maxlength="40" placeholder="Phone number"></div>
+<div><label for="transportType">Transport type *</label><select id="transportType" required><option value="">Choose transport</option><option>Air</option><option>Sea</option><option>Road</option><option>Rail</option></select></div>
+</div>
+<div class="field-grid">
+<div><label for="pickupLocation">Pickup location *</label><input id="pickupLocation" required maxlength="300" placeholder="City, country"></div>
+<div><label for="deliveryLocation">Delivery location *</label><input id="deliveryLocation" required maxlength="300" placeholder="City, country"></div>
+</div>
+<label for="packageDescription">Package description *</label>
+<textarea id="packageDescription" required maxlength="1000" placeholder="Describe the package"></textarea>
+<div class="field-grid">
+<div><label for="packageWeight">Weight (kg)</label><input id="packageWeight" type="number" min="0" step="0.01" placeholder="Optional"></div>
+<div><label for="packageQuantity">Quantity</label><input id="packageQuantity" type="number" min="1" step="1" value="1" required></div>
+</div>
+<label for="expectedArrival">Expected arrival</label>
+<input id="expectedArrival" type="datetime-local">
+<button id="createShipmentBtn" type="submit">Create Shipment & Generate Tracking Code</button>
+<p id="createError" role="alert"></p>
+<div id="trackingResult" aria-live="polite"><strong>Shipment created successfully.</strong><p>Customer tracking code:</p><p id="newTrackingCode" class="success"></p><button type="button" id="copyTrackingCodeBtn">Copy Tracking Code</button><p class="small">Save and share this code securely. The database stores only its hash, so this exact code cannot be retrieved later.</p></div>
+</form>
 </div>
 <div class="card">
 <h2>Existing Shipments</h2>
@@ -80,6 +113,64 @@ async function login(){
  document.getElementById("dashboard").style.display="block";
  loadShipments();
 }
+
+document.getElementById("createShipmentForm").addEventListener("submit",createShipment);
+
+async function createShipment(event){
+ event.preventDefault();
+ const form=document.getElementById("createShipmentForm");
+ const btn=document.getElementById("createShipmentBtn");
+ const error=document.getElementById("createError");
+ const result=document.getElementById("trackingResult");
+ error.textContent="";
+ result.style.display="none";
+ const weightValue=document.getElementById("packageWeight").value.trim();
+ const arrivalValue=document.getElementById("expectedArrival").value;
+ const quantity=Number(document.getElementById("packageQuantity").value);
+ if(!Number.isInteger(quantity)||quantity<1){error.textContent="Enter a valid package quantity.";return;}
+ if(weightValue!==""&&(!Number.isFinite(Number(weightValue))||Number(weightValue)<0)){error.textContent="Enter a valid package weight.";return;}
+ const arrival=arrivalValue?new Date(arrivalValue).toISOString():null;
+ const args={
+  p_recipient_name:document.getElementById("recipientName").value.trim(),
+  p_recipient_phone:document.getElementById("recipientPhone").value.trim()||null,
+  p_pickup_location:document.getElementById("pickupLocation").value.trim(),
+  p_delivery_location:document.getElementById("deliveryLocation").value.trim(),
+  p_transport_type:document.getElementById("transportType").value,
+  p_package_description:document.getElementById("packageDescription").value.trim(),
+  p_weight:weightValue===""?null:Number(weightValue),
+  p_quantity:quantity,
+  p_expected_arrival:arrival
+ };
+ if(!args.p_recipient_name||!args.p_pickup_location||!args.p_delivery_location||!args.p_transport_type||!args.p_package_description){error.textContent="Please complete all required fields.";return;}
+ btn.disabled=true;
+ btn.textContent="Creating shipment...";
+ try{
+  const {data,error:rpcError}=await db.rpc("create_parcel_shipment",args);
+  if(rpcError)throw rpcError;
+  const payload=Array.isArray(data)?data[0]:data;
+  if(!payload||!payload.tracking_code)throw new Error("Shipment was created, but the tracking code was not returned. Contact support before retrying.");
+  document.getElementById("newTrackingCode").textContent=payload.tracking_code;
+  result.style.display="block";
+  form.reset();
+  document.getElementById("packageQuantity").value="1";
+  await loadShipments();
+ }catch(err){
+  error.textContent=err.message||"Could not create shipment.";
+ }finally{
+  btn.disabled=false;
+  btn.textContent="Create Shipment & Generate Tracking Code";
+ }
+}
+
+document.getElementById("copyTrackingCodeBtn").addEventListener("click",async()=>{
+ const code=document.getElementById("newTrackingCode").textContent;
+ try{
+  await navigator.clipboard.writeText(code);
+  document.getElementById("copyTrackingCodeBtn").textContent="Copied!";
+ }catch(e){
+  document.getElementById("copyTrackingCodeBtn").textContent="Select and copy the code above";
+ }
+});
 
 async function loadShipments(){
  const box=document.getElementById("shipments");
