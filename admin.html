@@ -55,6 +55,8 @@ textarea{min-height:80px;resize:vertical}
 <form id="createShipmentForm">
 <label for="recipientName">Recipient name *</label>
 <input id="recipientName" required maxlength="200" placeholder="Full name">
+<label for="recipientEmail">Customer email address (Gmail or other email) *</label>
+<input id="recipientEmail" type="email" required maxlength="254" autocomplete="email" placeholder="customer@gmail.com">
 <div class="field-grid">
 <div><label for="phoneCode">Phone country code</label><select id="phoneCode"><option value="+234">Nigeria (+234)</option><option value="+1">United States/Canada (+1)</option><option value="+44">United Kingdom (+44)</option><option value="+33">France (+33)</option><option value="+49">Germany (+49)</option><option value="+34">Spain (+34)</option><option value="+91">India (+91)</option><option value="+971">UAE (+971)</option><option value="+27">South Africa (+27)</option><option value="+61">Australia (+61)</option><option value="+81">Japan (+81)</option><option value="+86">China (+86)</option><option value="+55">Brazil (+55)</option><option value="+52">Mexico (+52)</option></select></div>
 <div><label for="recipientPhone">Recipient phone number</label><input id="recipientPhone" type="tel" maxlength="25" placeholder="Phone number without country code"></div>
@@ -227,7 +229,22 @@ async function loadShipments(){
  box.textContent="Loading...";
  const {data,error}=await db.from("shipments").select("*").order("created_at",{ascending:false}).limit(50);
  if(error){box.textContent="Could not load shipments: "+error.message;return;}
- if(!data||data.length===0){box.textContent="No shipments have been created yet.";return;}
+ if(!data||data.length===0){
+  shipmentCache=[];
+  box.textContent="No shipments have been created yet.";
+  document.getElementById("locationShipment").innerHTML="<option value=''>No shipments available</option>";
+  return;
+ }
+ shipmentCache=data;
+ const chooser=document.getElementById("locationShipment"),previous=chooser.value;
+ chooser.replaceChildren();
+ data.forEach(item=>{
+  const option=document.createElement("option");
+  option.value=item.id;
+  option.textContent=(item.recipient_name||"Recipient")+" — "+(item.delivery_location||"Destination")+" ("+(item.status||"Pending")+")";
+  chooser.appendChild(option);
+ });
+ if(previous&&data.some(item=>item.id===previous))chooser.value=previous;
  box.innerHTML="";
  data.forEach(item=>{
   const card=document.createElement("div");
@@ -235,6 +252,15 @@ async function loadShipments(){
   const heading=document.createElement("strong");
   heading.textContent="Shipment";
   card.appendChild(heading);
+  const updateBtn=document.createElement("button");
+  updateBtn.type="button";
+  updateBtn.textContent="Update this shipment location";
+  updateBtn.addEventListener("click",()=>{
+    document.getElementById("locationShipment").value=item.id;
+    document.getElementById("locationCity").focus();
+    document.getElementById("locationForm").scrollIntoView({behavior:"smooth",block:"center"});
+  });
+  card.appendChild(updateBtn);
   Object.entries(item).forEach(([key,value])=>{
    if(key==="tracking_code_hash")return;
    const line=document.createElement("p");
