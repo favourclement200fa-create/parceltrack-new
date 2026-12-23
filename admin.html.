@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ParcelTrack Admin</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#081426;color:white;font-family:Arial,sans-serif;padding:20px}
+main{max-width:650px;margin:40px auto}
+.card{background:#12243c;padding:25px;border-radius:15px;margin-bottom:20px}
+h1{color:#55b8ff}
+input,button{width:100%;padding:14px;margin:9px 0;border-radius:8px;border:0;font-size:16px}
+input{background:#f1f5f9;color:#111}
+button{background:#087ee5;color:white;font-weight:bold}
+button:disabled{opacity:.5}
+.small{color:#a9bdd3;font-size:13px}
+#dashboard{display:none}
+#error{color:#ff8888}
+.shipment{background:#1b3553;padding:14px;border-radius:9px;margin:10px 0;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<main>
+<div class="card">
+<h1>ParcelTrack Admin</h1>
+<p class="small">Private shipment management portal</p>
+</div>
+
+<section id="login" class="card">
+<h2>Administrator Login</h2>
+<input id="email" type="email" placeholder="Admin email">
+<input id="password" type="password" placeholder="Password">
+<button id="loginBtn" onclick="login()">Log In</button>
+<p id="error"></p>
+</section>
+
+<section id="dashboard">
+<div class="card">
+<h2>Welcome, Administrator</h2>
+<p>You are logged in successfully.</p>
+<button onclick="loadShipments()">Refresh Shipments</button>
+<button onclick="logout()" style="background:#b83232">Log Out</button>
+</div>
+<div class="card">
+<h2>Existing Shipments</h2>
+<div id="shipments">Loading shipments...</div>
+</div>
+</section>
+</main>
+
+<script>
+const SUPABASE_URL = "https://uslxeqtfrprkspiyghmo.supabase.co";
+const SUPABASE_KEY = "sb_publishable_fecnsvNNKlZQuhlCdwBw2A_RCsMlqps";
+const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+async function login(){
+ const email=document.getElementById("email").value.trim();
+ const password=document.getElementById("password").value;
+ const error=document.getElementById("error");
+ const btn=document.getElementById("loginBtn");
+ error.textContent="";
+ if(!email||!password){error.textContent="Enter your email and password.";return;}
+ btn.disabled=true;
+ btn.textContent="Checking...";
+ const {data,error:authError}=await db.auth.signInWithPassword({email,password});
+ btn.disabled=false;
+ btn.textContent="Log In";
+ if(authError){error.textContent=authError.message;return;}
+ const {data:admin,error:adminError}=await db
+ .from("admin_users").select("user_id")
+ .eq("user_id",data.user.id).maybeSingle();
+ if(adminError||!admin){
+  await db.auth.signOut();
+  error.textContent="This account is not authorised as an administrator.";
+  return;
+ }
+ document.getElementById("login").style.display="none";
+ document.getElementById("dashboard").style.display="block";
+ loadShipments();
+}
+
+async function loadShipments(){
+ const box=document.getElementById("shipments");
+ box.textContent="Loading...";
+ const {data,error}=await db.from("shipments").select("*").limit(50);
+ if(error){box.textContent="Could not load shipments: "+error.message;return;}
+ if(!data||data.length===0){box.textContent="No shipments have been created yet.";return;}
+ box.innerHTML="";
+ data.forEach(item=>{
+  const card=document.createElement("div");
+  card.className="shipment";
+  const heading=document.createElement("strong");
+  heading.textContent="Shipment";
+  card.appendChild(heading);
+  Object.entries(item).forEach(([key,value])=>{
+   if(key==="tracking_code_hash")return;
+   const line=document.createElement("p");
+   line.textContent=key.replaceAll("_"," ")+": "+(value??"");
+   card.appendChild(line);
+  });
+  box.appendChild(card);
+ });
+}
+
+async function logout(){
+ await db.auth.signOut();
+ location.reload();
+}
+
+db.auth.getSession().then(async({data})=>{
+ if(!data.session)return;
+ const {data:admin}=await db.from("admin_users")
+ .select("user_id").eq("user_id",data.session.user.id).maybeSingle();
+ if(admin){
+  document.getElementById("login").style.display="none";
+  document.getElementById("dashboard").style.display="block";
+  loadShipments();
+ }
+});
+</script>
+</body>
+</html>
