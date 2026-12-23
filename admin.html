@@ -153,7 +153,7 @@ async function createShipment(event){
  if(weightValue!==""&&(!Number.isFinite(Number(weightValue))||Number(weightValue)<0)){error.textContent="Enter a valid package weight.";return;}
  const arrival=arrivalValue?new Date(arrivalValue).toISOString():null;
  const args={
-  p_recipient_name:document.getElementById("recipientName").value.trim(),
+  p_recipient_name:document.getElementById("recipientName").value.trim(),\n  p_recipient_email:document.getElementById("recipientEmail").value.trim().toLowerCase(),
   p_recipient_phone:(document.getElementById("recipientPhone").value.trim() ? document.getElementById("phoneCode").value + document.getElementById("recipientPhone").value.trim().replace(/^0+/, "") : null),
   p_pickup_location:document.getElementById("pickupLocation").value.trim(),
   p_delivery_location:document.getElementById("deliveryLocation").value.trim(),
@@ -163,7 +163,8 @@ async function createShipment(event){
   p_quantity:quantity,
   p_expected_arrival:arrival
  };
- if(!args.p_recipient_name||!args.p_pickup_location||!args.p_delivery_location||!args.p_transport_type||!args.p_package_description){error.textContent="Please complete all required fields.";return;}
+ if(!args.p_recipient_name||!args.p_recipient_email||!args.p_pickup_location||!args.p_delivery_location||!args.p_transport_type||!args.p_package_description){error.textContent="Please complete all required fields.";return;}
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(args.p_recipient_email)){error.textContent="Enter a valid customer email address.";return;}
  btn.disabled=true;
  btn.textContent="Creating shipment...";
  try{
@@ -224,7 +225,7 @@ async function saveLocationUpdate(event) {
 async function loadShipments(){
  const box=document.getElementById("shipments");
  box.textContent="Loading...";
- const {data,error}=await db.from("shipments").select("*").limit(50);
+ const {data,error}=await db.from("shipments").select("*").order("created_at",{ascending:false}).limit(50);
  if(error){box.textContent="Could not load shipments: "+error.message;return;}
  if(!data||data.length===0){box.textContent="No shipments have been created yet.";return;}
  box.innerHTML="";
