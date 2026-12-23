@@ -56,7 +56,8 @@ textarea{min-height:80px;resize:vertical}
 <label for="recipientName">Recipient name *</label>
 <input id="recipientName" required maxlength="200" placeholder="Full name">
 <div class="field-grid">
-<div><label for="recipientPhone">Recipient phone</label><input id="recipientPhone" type="tel" maxlength="40" placeholder="Phone number"></div>
+<div><label for="phoneCode">Phone country code</label><select id="phoneCode"><option value="+234">Nigeria (+234)</option><option value="+1">United States/Canada (+1)</option><option value="+44">United Kingdom (+44)</option><option value="+33">France (+33)</option><option value="+49">Germany (+49)</option><option value="+34">Spain (+34)</option><option value="+91">India (+91)</option><option value="+971">UAE (+971)</option><option value="+27">South Africa (+27)</option><option value="+61">Australia (+61)</option><option value="+81">Japan (+81)</option><option value="+86">China (+86)</option><option value="+55">Brazil (+55)</option><option value="+52">Mexico (+52)</option></select></div>
+<div><label for="recipientPhone">Recipient phone number</label><input id="recipientPhone" type="tel" maxlength="25" placeholder="Phone number without country code"></div>
 <div><label for="transportType">Transport type *</label><select id="transportType" required><option value="">Choose transport</option><option>Air</option><option>Sea</option><option>Road</option><option>Rail</option></select></div>
 </div>
 <div class="field-grid">
@@ -87,6 +88,7 @@ textarea{min-height:80px;resize:vertical}
 const SUPABASE_URL = "https://uslxeqtfrprkspiyghmo.supabase.co";
 const SUPABASE_KEY = "sb_publishable_fecnsvNNKlZQuhlCdwBw2A_RCsMlqps";
 const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let shipmentCache = [];
 
 async function login(){
  const email=document.getElementById("email").value.trim();
@@ -100,7 +102,7 @@ async function login(){
  const {data,error:authError}=await db.auth.signInWithPassword({email,password});
  btn.disabled=false;
  btn.textContent="Log In";
- if(authError){error.textContent=authError.message;return;}
+ if(authError){error.textContent="Incorrect email or password. Check your details and try again.";return;}
  const {data:admin,error:adminError}=await db
  .from("admin_users").select("user_id")
  .eq("user_id",data.user.id).maybeSingle();
@@ -115,6 +117,7 @@ async function login(){
 }
 
 document.getElementById("createShipmentForm").addEventListener("submit",createShipment);
+document.getElementById("locationForm").addEventListener("submit",saveLocationUpdate);
 
 async function createShipment(event){
  event.preventDefault();
@@ -132,7 +135,7 @@ async function createShipment(event){
  const arrival=arrivalValue?new Date(arrivalValue).toISOString():null;
  const args={
   p_recipient_name:document.getElementById("recipientName").value.trim(),
-  p_recipient_phone:document.getElementById("recipientPhone").value.trim()||null,
+  p_recipient_phone:(document.getElementById("recipientPhone").value.trim() ? document.getElementById("phoneCode").value + document.getElementById("recipientPhone").value.trim().replace(/^0+/, "") : null),
   p_pickup_location:document.getElementById("pickupLocation").value.trim(),
   p_delivery_location:document.getElementById("deliveryLocation").value.trim(),
   p_transport_type:document.getElementById("transportType").value,
@@ -171,6 +174,33 @@ document.getElementById("copyTrackingCodeBtn").addEventListener("click",async()=
   document.getElementById("copyTrackingCodeBtn").textContent="Select and copy the code above";
  }
 });
+
+async function saveLocationUpdate(event) {
+ event.preventDefault();
+ const btn=document.getElementById("saveLocationBtn"), error=document.getElementById("locationError");
+ error.textContent="";
+ const shipmentId=document.getElementById("locationShipment").value;
+ const city=document.getElementById("locationCity").value.trim();
+ const country=document.getElementById("locationCountry").value.trim();
+ const latitude=Number(document.getElementById("locationLat").value);
+ const longitude=Number(document.getElementById("locationLng").value);
+ if(!shipmentId || !city || !country || !Number.isFinite(latitude) || !Number.isFinite(longitude)) {
+  error.textContent="Complete the shipment, city, country and valid coordinates."; return;
+ }
+ btn.disabled=true; btn.textContent="Saving location...";
+ try {
+  const {error:rpcError}=await db.rpc("admin_update_shipment_location",{
+   p_shipment_id:shipmentId,p_city:city,p_country:country,p_latitude:latitude,p_longitude:longitude,
+   p_status:document.getElementById("locationStatus").value,
+   p_notes:document.getElementById("locationNotes").value.trim() || null
+  });
+  if(rpcError) throw rpcError;
+  error.style.color="#8ef0b0"; error.textContent="Location saved. The receiver's tracking map will refresh within 30 seconds.";
+  document.getElementById("locationForm").reset();
+  await loadShipments();
+ } catch(e) { error.style.color="#ff8888"; error.textContent=e.message || "Could not save location."; }
+ finally { btn.disabled=false; btn.textContent="Save location update"; }
+}
 
 async function loadShipments(){
  const box=document.getElementById("shipments");
