@@ -4,384 +4,366 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#071629">
-<title>ParcelTrack | Global Shipping & Tracking</title>
+<meta name="theme-color" content="#071321">
+<title>ParcelTrack | Global Logistics</title>
+<link rel="preconnect" href="https://images.unsplash.com">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
 <style>
-:root {
-  --navy:#071629;
-  --blue:#1677ff;
-  --cyan:#31d5e8;
-  --ink:#15243a;
-  --muted:#718096;
-  --light:#f3f7fc;
+:root{
+  --bg:#071321;--panel:#101f31;--panel2:#172a40;--text:#f5f8fc;
+  --muted:#aab8c8;--line:#26384c;--blue:#29b8ed;--gold:#f2b84b;
 }
-*{box-sizing:border-box;margin:0;padding:0}
-body{
-  font-family:Arial,Helvetica,sans-serif;
-  color:var(--ink);
-  background:#fff;
-  line-height:1.6;
+body.light{
+  --bg:#f3f6fa;--panel:#fff;--panel2:#eaf0f6;--text:#17283d;
+  --muted:#627187;--line:#dbe3ec;--blue:#087eae;--gold:#a96b00;
 }
-a{text-decoration:none;color:inherit}
-button,input{font:inherit}
-header{
-  background:var(--navy);
-  color:white;
-  padding:18px 6%;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:20px;
-}
-.logo{font-size:24px;font-weight:800;letter-spacing:-1px}
-.logo span{color:var(--cyan)}
-nav{display:flex;align-items:center;gap:25px;font-size:14px}
-nav a{color:#d7e3f2}
-nav a:hover{color:var(--cyan)}
-.language{
-  background:#122b47;color:white;border:1px solid #31506e;
-  border-radius:8px;padding:9px 12px;
-}
-.hero{
-  background:linear-gradient(125deg,#071629 0%,#0b3155 65%,#075a78 100%);
-  color:white;padding:75px 6% 85px;overflow:hidden;
-}
-.hero-inner{
-  max-width:1200px;margin:auto;
-  display:grid;grid-template-columns:1fr 1fr;gap:45px;align-items:center;
-}
-.eyebrow{
-  color:var(--cyan);font-size:12px;font-weight:bold;
-  letter-spacing:2px;text-transform:uppercase;margin-bottom:15px;
-}
-h1{font-size:clamp(38px,5vw,62px);line-height:1.1;letter-spacing:-2px}
-.hero p{color:#c3d5e7;margin:22px 0;font-size:16px;max-width:520px}
-.hero-buttons{display:flex;gap:12px;flex-wrap:wrap}
-.btn{
-  display:inline-block;padding:13px 21px;border-radius:9px;
-  font-weight:bold;border:0;cursor:pointer;
-}
-.btn-primary{background:var(--blue);color:white}
-.btn-outline{border:1px solid #8ba7c1;color:white}
-.visual{
-  min-height:310px;position:relative;display:flex;
-  align-items:center;justify-content:center;
-}
-.globe{
-  width:min(100%,390px);aspect-ratio:1;border-radius:50%;
-  border:1px solid #3a8eac;position:relative;overflow:hidden;
-  background:
-   radial-gradient(ellipse at center,transparent 39%,#42c6dc33 40%,transparent 41%),
-   repeating-linear-gradient(90deg,transparent 0 39px,#49c6e522 40px 41px),
-   repeating-linear-gradient(0deg,transparent 0 39px,#49c6e522 40px 41px),
-   radial-gradient(circle at 35% 35%,#145e7e,#08223e 70%);
-  box-shadow:0 0 65px #24b9d744,inset 0 0 50px #28c9e522;
-  animation:float 6s ease-in-out infinite;
-}
-.globe:before,.globe:after{
-  content:"";position:absolute;border:1px solid #4bd4e955;
-  border-radius:50%;inset:12% 28%;
-}
-.globe:after{inset:28% 12%}
-.orbit{
-  position:absolute;width:115%;height:42%;border:1px solid #36d3e8;
-  border-radius:50%;transform:rotate(-25deg);
-}
-.orbit:after{
-  content:"";position:absolute;right:12%;top:5%;
-  width:12px;height:12px;background:var(--cyan);
-  border-radius:50%;box-shadow:0 0 18px var(--cyan);
-}
-.map-label{
-  position:absolute;bottom:15px;left:50%;transform:translateX(-50%);
-  background:#071629cc;border:1px solid #32627b;
-  border-radius:30px;padding:8px 16px;color:#d9f8ff;
-  font-size:12px;white-space:nowrap;
-}
-@keyframes float{50%{transform:translateY(-12px)}}
-.tracking-wrap{
-  max-width:1000px;margin:-38px auto 0;padding:0 20px;
-  position:relative;
-}
-.tracking{
-  background:white;padding:27px;border-radius:16px;
-  box-shadow:0 12px 45px #102b4818;
-}
-.tracking h2{font-size:22px;margin-bottom:5px}
-.tracking p{color:var(--muted);font-size:14px;margin-bottom:17px}
-.track-form{display:flex;gap:12px}
-.track-form input{
-  flex:1;min-width:0;padding:15px;border:1px solid #d8e1ec;
-  border-radius:9px;outline:none;
-}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif;transition:.25s}
+a{color:inherit;text-decoration:none}
+button,input,select{font:inherit}
+.container{width:min(1160px,92%);margin:auto}
+header{position:sticky;top:0;z-index:50;background:var(--bg);border-bottom:1px solid var(--line)}
+.nav{min-height:76px;display:flex;align-items:center;justify-content:space-between;gap:18px}
+.brand{font-size:23px;font-weight:900;letter-spacing:-.8px;display:flex;align-items:center;gap:10px}
+.brand-mark{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#28c3ed,#3473d9);display:grid;place-items:center;color:white;font-size:22px}
+.nav-right{display:flex;align-items:center;gap:10px}
+.nav-links{display:flex;gap:22px;color:var(--muted);font-size:13px}
+.nav-links a:hover{color:var(--blue)}
+.control{border:1px solid var(--line);border-radius:9px;padding:10px;background:var(--panel);color:var(--text)}
+.hero{padding:48px 0 35px}
+.hero-grid{display:grid;grid-template-columns:1fr 1.08fr;gap:38px;align-items:center}
+.eyebrow{color:var(--blue);font-weight:800;letter-spacing:2px;font-size:11px;text-transform:uppercase}
+h1{font-size:clamp(38px,5vw,64px);line-height:1.04;letter-spacing:-2px;margin:17px 0}
+.hero-copy p{color:var(--muted);line-height:1.8;font-size:16px;max-width:520px}
+.actions{display:flex;gap:12px;margin-top:25px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;padding:14px 20px;border-radius:9px;font-weight:800;border:1px solid var(--line);background:var(--panel);color:var(--text)}
+.btn.primary{background:linear-gradient(120deg,#159ecb,#376fe0);color:white;border:0}
+.hero-photo{height:390px;position:relative;border-radius:19px;overflow:hidden;background:#15283d;box-shadow:0 20px 55px #0004}
+.hero-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.photo-overlay{position:absolute;inset:0;background:linear-gradient(0deg,#061321d9,transparent 65%)}
+.photo-caption{position:absolute;bottom:23px;left:24px;right:20px;color:white}
+.photo-caption small{color:#8fe1ff;font-weight:800;letter-spacing:1.5px;text-transform:uppercase}
+.photo-caption h2{font-size:25px;margin:8px 0}
+.photo-caption p{margin:0;color:#e0eaf4;font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:27px}
+.stat{border-left:2px solid var(--blue);padding:5px 0 5px 13px}
+.stat strong{display:block;font-size:20px}
+.stat span{font-size:11px;color:var(--muted)}
+.section{padding:48px 0}
+.section-head{text-align:center;max-width:650px;margin:0 auto 27px}
+.section-head .eyebrow{margin-bottom:10px}
+.section-head h2{font-size:clamp(27px,4vw,38px);margin:8px 0}
+.section-head p{color:var(--muted);line-height:1.7}
+.track-wrap{display:grid;grid-template-columns:.8fr 1.2fr;gap:22px;align-items:stretch}
+.track-card,.map-card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:25px}
+.track-card h3{font-size:23px;margin:0 0 10px}
+.track-card p{color:var(--muted);line-height:1.65;font-size:13px}
+.track-form{display:flex;flex-direction:column;gap:11px;margin-top:20px}
+.track-form input{padding:15px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--text);outline:none}
 .track-form input:focus{border-color:var(--blue)}
-#result{
-  display:none;margin-top:20px;padding:18px;
-  border-radius:10px;background:#f0f7ff;
+.track-form button{padding:15px;border:0;border-radius:9px;background:linear-gradient(120deg,#159ecb,#376fe0);color:white;font-weight:800}
+.track-form button:disabled{opacity:.6}
+#result{display:none;margin-top:17px;padding:15px;border:1px solid var(--line);border-radius:10px;background:var(--bg);overflow-wrap:anywhere;line-height:1.6}
+.result-row{padding:9px 0;border-bottom:1px solid var(--line)}
+.result-row:last-child{border:0}
+.result-label{display:block;color:var(--muted);font-size:11px}
+.result-value{font-weight:700;font-size:13px}
+.status{display:inline-block;padding:5px 10px;border-radius:30px;background:#159ecb22;color:var(--blue);font-size:12px;font-weight:800}
+.map-top{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.map-top h3{margin:0;font-size:18px}
+.map-top span{font-size:11px;color:var(--muted)}
+.world{width:100%;height:auto;display:block;margin-top:10px}
+.land{fill:var(--panel2);stroke:var(--line);stroke-width:1}
+.flight{fill:none;stroke:#2cb9ec;stroke-width:2;stroke-dasharray:6 7;opacity:.8}
+.flight.alt{stroke:#e6ad49}
+.plane{fill:#f5c45e;stroke:#071321;stroke-width:.8}
+.map-foot{display:flex;gap:15px;flex-wrap:wrap;justify-content:center;color:var(--muted);font-size:11px}
+.services{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.service{overflow:hidden;border:1px solid var(--line);background:var(--panel);border-radius:15px}
+.service img{width:100%;height:190px;object-fit:cover;display:block}
+.service-body{padding:18px}
+.service-body h3{margin:0 0 8px;font-size:18px}
+.service-body p{margin:0;color:var(--muted);font-size:13px;line-height:1.65}
+.process{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.step{padding:20px;background:var(--panel);border:1px solid var(--line);border-radius:13px}
+.step b{color:var(--blue);font-size:22px}
+.step h3{font-size:15px}
+.step p{color:var(--muted);font-size:12px;line-height:1.6}
+.banner{border-radius:17px;overflow:hidden;min-height:220px;position:relative;margin:25px 0 55px;background:#13253a}
+.banner img{position:absolute;width:100%;height:100%;object-fit:cover;inset:0}
+.banner:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#061321e8,#06132177)}
+.banner-content{position:relative;z-index:1;padding:38px;color:white;max-width:600px}
+.banner-content h2{font-size:30px;margin:8px 0}
+.banner-content p{color:#dce7f2;line-height:1.6;font-size:13px}
+footer{border-top:1px solid var(--line);padding:30px 0;color:var(--muted);font-size:12px;line-height:1.8}
+.footer-row{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+@media(max-width:800px){
+ .hero-grid,.track-wrap{grid-template-columns:1fr}
+ .hero-photo{height:300px}
+ .services{grid-template-columns:1fr 1fr}
+ .process{grid-template-columns:1fr 1fr}
+ .nav-links{display:none}
 }
-section{padding:65px 6%}
-.section-inner{max-width:1150px;margin:auto}
-.section-title{text-align:center;margin-bottom:35px}
-.section-title h2{font-size:32px;color:var(--navy)}
-.section-title p{color:var(--muted);margin-top:8px}
-.features{
-  display:grid;grid-template-columns:repeat(3,1fr);gap:20px;
-}
-.feature{
-  border:1px solid #e5ebf2;border-radius:14px;padding:25px;
-  background:white;
-}
-.feature-icon{
-  width:48px;height:48px;border-radius:12px;
-  display:grid;place-items:center;background:#eaf4ff;
-  font-size:23px;margin-bottom:15px;
-}
-.feature h3{margin-bottom:7px;color:var(--navy)}
-.feature p{color:var(--muted);font-size:14px}
-.steps{background:var(--light)}
-.steps-grid{
-  display:grid;grid-template-columns:repeat(3,1fr);gap:25px;
-}
-.step{text-align:center;padding:15px}
-.step-number{
-  margin:0 auto 15px;width:48px;height:48px;border-radius:50%;
-  display:grid;place-items:center;background:var(--blue);
-  color:white;font-weight:bold;font-size:19px;
-}
-footer{background:var(--navy);color:#c2d2e2;padding:35px 6%}
-.footer-inner{
-  max-width:1150px;margin:auto;display:flex;
-  justify-content:space-between;gap:20px;flex-wrap:wrap;
-}
-footer strong{color:white}
-footer small{display:block;margin-top:10px;color:#8da6bd}
-.disclaimer{font-size:11px;color:#8199b0;margin-top:16px}
-@media(max-width:750px){
-  header{padding:16px 5%;flex-wrap:wrap}
-  nav{order:3;width:100%;justify-content:space-between;gap:10px}
-  nav a{font-size:12px}
-  .hero{padding:55px 6% 70px}
-  .hero-inner{grid-template-columns:1fr;gap:20px}
-  .visual{min-height:260px}
-  .globe{width:260px}
-  .features,.steps-grid{grid-template-columns:1fr}
-  .tracking{padding:20px}
-  .track-form{flex-direction:column}
-  .track-form button{width:100%}
-  section{padding:48px 6%}
+@media(max-width:540px){
+ .nav{min-height:66px}.brand{font-size:19px}.control{font-size:11px;padding:9px 7px}
+ .hero{padding-top:30px}.hero-photo{height:250px}
+ .stats{gap:7px}.stat strong{font-size:17px}
+ .services,.process{grid-template-columns:1fr}
+ .track-card,.map-card{padding:18px}
+ .banner-content{padding:25px}
 }
 </style>
 </head>
 <body>
-
-<!-- EDIT YOUR COMPANY NAME AND BRANDING HERE -->
 <header>
-  <a class="logo" href="#">Parcel<span>Track.</span></a>
-  <nav>
-    <a href="#home">Home</a>
-    <a href="#tracking">Track</a>
-    <a href="#services">Services</a>
-    <a href="#contact">Contact</a>
-  </nav>
-  <select class="language" aria-label="Choose language"
-    onchange="changeLanguage(this.value)">
-    <option value="en">English</option>
-    <option value="fr">Français</option>
-    <option value="es">Español</option>
-  </select>
+  <div class="container nav">
+    <a class="brand" href="#">
+      <span class="brand-mark">✈</span>
+      <span>ParcelTrack</span>
+    </a>
+    <nav class="nav-links">
+      <a href="#track">Track shipment</a>
+      <a href="#services">Our services</a>
+      <a href="#how">How it works</a>
+    </nav>
+    <div class="nav-right">
+      <select class="control" id="language" aria-label="Language">
+        <option value="en">English</option>
+        <option value="fr">Français</option>
+        <option value="es">Español</option>
+      </select>
+      <button class="control" id="theme" type="button" aria-label="Change theme">☀️</button>
+    </div>
+  </div>
 </header>
 
 <main>
-<section class="hero" id="home">
-  <div class="hero-inner">
-    <div>
-      <div class="eyebrow" id="eyebrow">Worldwide delivery solutions</div>
-      <h1 id="heroTitle">Your shipment.<br>Your world.<br>Your peace of mind.</h1>
-      <p id="heroText">Follow your delivery journey with a simple tracking experience. Wherever your parcel is going, stay informed along the way.</p>
-      <div class="hero-buttons">
-        <a class="btn btn-primary" href="#tracking" id="heroButton">Track a shipment</a>
-        <a class="btn btn-outline" href="#services">Explore services</a>
+<section class="hero container">
+  <div class="hero-grid">
+    <div class="hero-copy">
+      <div class="eyebrow">Global logistics • Worldwide delivery</div>
+      <h1>Moving the world.<br><span style="color:var(--blue)">Delivering trust.</span></h1>
+      <p>From international air freight to local delivery, ParcelTrack brings your shipment information together in one convenient place.</p>
+      <div class="actions">
+        <a class="btn primary" href="#track">Track your shipment →</a>
+        <a class="btn" href="#services">Explore services</a>
+      </div>
+      <div class="stats">
+        <div class="stat"><strong>Global</strong><span>Destination network</span></div>
+        <div class="stat"><strong>24/7</strong><span>Online tracking access</span></div>
+        <div class="stat"><strong>Secure</strong><span>Private tracking codes</span></div>
       </div>
     </div>
-    <div class="visual">
-      <div class="globe">
-        <div class="orbit"></div>
+    <div class="hero-photo">
+      <img src="https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=1400&q=85" alt="Passenger and cargo aircraft flying above the clouds">
+      <div class="photo-overlay"></div>
+      <div class="photo-caption">
+        <small>Connected across continents</small>
+        <h2>One world. One delivery journey.</h2>
+        <p>International shipping information, all in one place.</p>
       </div>
-      <div class="map-label">✈ Connecting destinations worldwide</div>
     </div>
   </div>
 </section>
 
-<div class="tracking-wrap" id="tracking">
-  <div class="tracking">
-    <h2 id="trackTitle">Track your shipment</h2>
-    <p id="trackText">Enter your private tracking code to check your delivery.</p>
-    <form class="track-form" onsubmit="trackParcel(event)">
-      <input id="trackingCode" type="text"
-        placeholder="Enter tracking code" required>
-      <button class="btn btn-primary" type="submit" id="trackButton">
-        Track package →
-      </button>
-    </form>
-    <div id="result" aria-live="polite"></div>
+<section class="section container" id="track">
+  <div class="section-head">
+    <div class="eyebrow">Shipment visibility</div>
+    <h2>Track your package</h2>
+    <p>Enter your private tracking code to view the shipment information currently available in our tracking system.</p>
   </div>
-</div>
-
-<section id="services">
-  <div class="section-inner">
-    <div class="section-title">
-      <h2>Shipping made simpler</h2>
-      <p>One place to follow your delivery journey.</p>
+  <div class="track-wrap">
+    <div class="track-card">
+      <h3>Where is your shipment?</h3>
+      <p>Use the tracking number provided to you. Make sure you enter it correctly.</p>
+      <form class="track-form" id="trackingForm">
+        <input id="trackingCode" type="text" maxlength="100" placeholder="e.g. PT-2026-000123" required autocomplete="off">
+        <button id="trackButton" type="submit">Track shipment →</button>
+      </form>
+      <div id="result" aria-live="polite"></div>
     </div>
-    <div class="features">
-      <article class="feature">
-        <div class="feature-icon">🌍</div>
-        <h3>Worldwide reach</h3>
-        <p>Designed for shipments travelling between destinations around the world.</p>
-      </article>
-      <article class="feature">
-        <div class="feature-icon">📦</div>
-        <h3>Shipment tracking</h3>
-        <p>Use your private tracking code to look up your parcel information.</p>
-      </article>
-      <article class="feature">
-        <div class="feature-icon">🔒</div>
-        <h3>Privacy focused</h3>
-        <p>Tracking access will be connected to secure shipment records.</p>
-      </article>
+
+    <div class="map-card">
+      <div class="map-top">
+        <h3>Worldwide route network</h3>
+        <span>Illustrative routes</span>
+      </div>
+      <svg class="world" viewBox="0 0 900 430" role="img" aria-label="World map with five animated illustrative flight routes">
+        <defs>
+          <path id="r1" d="M80 145 Q235 5 405 125"/>
+          <path id="r2" d="M405 125 Q570 5 780 140"/>
+          <path id="r3" d="M520 215 Q680 340 805 260"/>
+          <path id="r4" d="M165 285 Q330 390 520 215"/>
+          <path id="r5" d="M780 140 Q675 45 590 95"/>
+        </defs>
+        <path class="land" d="M55 95 L100 50 160 42 205 66 245 70 258 100 235 130 205 150 190 190 155 210 125 185 105 150 75 145Z"/>
+        <path class="land" d="M210 225 L250 235 275 275 260 330 235 380 215 350 200 300 190 265Z"/>
+        <path class="land" d="M385 85 L420 65 460 75 480 100 460 125 425 135 405 115Z"/>
+        <path class="land" d="M425 145 L470 130 510 150 525 195 500 255 475 300 450 280 425 230 410 185Z"/>
+        <path class="land" d="M485 75 L540 45 610 55 665 75 720 65 780 95 830 130 800 160 750 155 720 180 680 165 650 190 610 165 575 180 545 145 510 140Z"/>
+        <path class="land" d="M690 250 L735 235 780 250 810 280 785 310 745 315 710 290Z"/>
+        <path class="land" d="M800 345 L820 335 840 350 825 370Z"/>
+        <use href="#r1" class="flight"/>
+        <use href="#r2" class="flight alt"/>
+        <use href="#r3" class="flight"/>
+        <use href="#r4" class="flight alt"/>
+        <use href="#r5" class="flight"/>
+        <g><path class="plane" d="M-12 -5 L-2 -3 5 -12 9 -12 6 -2 14 2 14 5 5 4 1 11 -3 11 -1 3 -12 0Z"/><animateMotion dur="14s" repeatCount="indefinite" rotate="auto"><mpath href="#r1"/></animateMotion></g>
+        <g><path class="plane" d="M-12 -5 L-2 -3 5 -12 9 -12 6 -2 14 2 14 5 5 4 1 11 -3 11 -1 3 -12 0Z"/><animateMotion dur="18s" begin="-6s" repeatCount="indefinite" rotate="auto"><mpath href="#r2"/></animateMotion></g>
+        <g><path class="plane" d="M-12 -5 L-2 -3 5 -12 9 -12 6 -2 14 2 14 5 5 4 1 11 -3 11 -1 3 -12 0Z"/><animateMotion dur="16s" begin="-8s" repeatCount="indefinite" rotate="auto"><mpath href="#r3"/></animateMotion></g>
+        <g><path class="plane" d="M-12 -5 L-2 -3 5 -12 9 -12 6 -2 14 2 14 5 5 4 1 11 -3 11 -1 3 -12 0Z"/><animateMotion dur="20s" begin="-4s" repeatCount="indefinite" rotate="auto"><mpath href="#r4"/></animateMotion></g>
+        <g><path class="plane" d="M-12 -5 L-2 -3 5 -12 9 -12 6 -2 14 2 14 5 5 4 1 11 -3 11 -1 3 -12 0Z"/><animateMotion dur="12s" begin="-3s" repeatCount="indefinite" rotate="auto"><mpath href="#r5"/></animateMotion></g>
+      </svg>
+      <div class="map-foot"><span>● North America</span><span>● Europe</span><span>● Asia</span><span>● South America</span><span>● Oceania</span></div>
     </div>
   </div>
 </section>
 
-<section class="steps">
-  <div class="section-inner">
-    <div class="section-title">
-      <h2>How tracking works</h2>
-      <p>Three simple steps to check a shipment.</p>
-    </div>
-    <div class="steps-grid">
-      <div class="step">
-        <div class="step-number">1</div>
-        <h3>Receive your code</h3>
-        <p>Your sender shares your private tracking code.</p>
-      </div>
-      <div class="step">
-        <div class="step-number">2</div>
-        <h3>Enter your code</h3>
-        <p>Type your code into the tracking box above.</p>
-      </div>
-      <div class="step">
-        <div class="step-number">3</div>
-        <h3>View your shipment</h3>
-        <p>Check the available shipment details and progress.</p>
-      </div>
+<section class="section container" id="services">
+  <div class="section-head">
+    <div class="eyebrow">Our logistics network</div>
+    <h2>Shipping across every distance</h2>
+    <p>Explore the different transport and logistics services represented across our website.</p>
+  </div>
+  <div class="services">
+    <article class="service">
+      <img src="https://images.unsplash.com/photo-1570710891163-6d3b5c47248b?auto=format&fit=crop&w=900&q=85" alt="Large aircraft at an airport">
+      <div class="service-body"><h3>Air freight</h3><p>Air transportation for shipments travelling between international destinations.</p></div>
+    </article>
+    <article class="service">
+      <img src="https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?auto=format&fit=crop&w=900&q=85" alt="Freight delivery truck on a road">
+      <div class="service-body"><h3>Road transport</h3><p>Road delivery connections for local and regional shipment journeys.</p></div>
+    </article>
+    <article class="service">
+      <img src="https://images.unsplash.com/photo-1494412519320-aa613dfb7738?auto=format&fit=crop&w=900&q=85" alt="Cargo shipping containers at a port">
+      <div class="service-body"><h3>Ocean freight</h3><p>Maritime cargo transport connecting ports and international trade routes.</p></div>
+    </article>
+  </div>
+</section>
+
+<section class="section container" id="how">
+  <div class="section-head">
+    <div class="eyebrow">Simple process</div>
+    <h2>How tracking works</h2>
+    <p>Follow the steps to check the information attached to your shipment code.</p>
+  </div>
+  <div class="process">
+    <div class="step"><b>01</b><h3>Get your code</h3><p>Receive your private tracking code from the shipment administrator.</p></div>
+    <div class="step"><b>02</b><h3>Enter your code</h3><p>Type the code into the tracking box on this website.</p></div>
+    <div class="step"><b>03</b><h3>Check details</h3><p>The website requests the shipment record from its tracking database.</p></div>
+    <div class="step"><b>04</b><h3>View status</h3><p>See the shipment status and available delivery information.</p></div>
+  </div>
+</section>
+
+<section class="container">
+  <div class="banner">
+    <img src="https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=1500&q=85" alt="Modern logistics warehouse with packages">
+    <div class="banner-content">
+      <div class="eyebrow">ParcelTrack global logistics</div>
+      <h2>Every shipment has a journey.</h2>
+      <p>Use your private tracking code to check the shipment details recorded in the ParcelTrack system.</p>
+      <a class="btn primary" href="#track">Track a package →</a>
     </div>
   </div>
 </section>
 </main>
 
-<footer id="contact">
-  <div class="footer-inner">
-    <div>
-      <strong class="logo">Parcel<span>Track.</span></strong>
-      <small>Global delivery. Clear tracking.</small>
-    </div>
-    <div>
-      <strong>Contact</strong>
-      <small>Contact details coming soon.</small>
-    </div>
-    <div>
-      <strong>Information</strong>
-      <small>Shipment tracking and delivery updates.</small>
-    </div>
-  </div>
-  <div class="disclaimer">
-    ParcelTrack demonstration website. Tracking results and delivery
-    estimates will be connected to verified shipment records.
-    This page does not currently provide live carrier or GPS tracking.
+<footer>
+  <div class="container footer-row">
+    <div><strong style="color:var(--text)">ParcelTrack</strong><br>International shipment tracking website.</div>
+    <div>© <span id="year"></span> ParcelTrack. All rights reserved.<br>Map routes are illustrative, not live GPS or airline tracking.</div>
   </div>
 </footer>
 
-<script>
-// DEMO ONLY: Real tracking will be connected to Supabase later.
-function trackParcel(event){
-  event.preventDefault();
-  const code=document.getElementById("trackingCode").value.trim();
-  const result=document.getElementById("result");
-  result.style.display="block";
-  result.innerHTML="<strong>Tracking system is being connected.</strong><br>"+
-    "Your code: "+escapeHTML(code)+
-    "<br><small>Live shipment lookup will be available after database integration.</small>";
-}
-function escapeHTML(value){
-  return value.replace(/[&<>"']/g,function(c){
-    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;',"'":"&#39;"}[c];
-  });
-}
-function changeLanguage(language){
-  const translations={
-    en:{
-      eyebrow:"Worldwide delivery solutions",
-      title:"Your shipment.<br>Your world.<br>Your peace of mind.",
-      text:"Follow your delivery journey with a simple tracking experience. Wherever your parcel is going, stay informed along the way.",
-      button:"Track a shipment",track:"Track your shipment",
-      hint:"Enter your private tracking code to check your delivery.",
-      trackButton:"Track package →"
-    },
-    fr:{
-      eyebrow:"Solutions de livraison internationales",
-      title:"Votre colis.<br>Votre monde.<br>En toute sérénité.",
-      text:"Suivez votre livraison simplement et restez informé tout au long du trajet.",
-      button:"Suivre un colis",track:"Suivez votre colis",
-      hint:"Entrez votre code de suivi privé.",
-      trackButton:"Suivre le colis →"
-    },
-    es:{
-      eyebrow:"Soluciones de entrega mundial",
-      title:"Tu envío.<br>Tu mundo.<br>Tu tranquilidad.",
-      text:"Sigue tu entrega fácilmente y mantente informado durante el trayecto.",
-      button:"Rastrear envío",track:"Rastrea tu envío",
-      hint:"Introduce tu código de seguimiento privado.",
-      trackButton:"Rastrear paquete →"
-    }
-  };
-  const t=translations[language]||translations.en;
-  document.getElementById("eyebrow").textContent=t.eyebrow;
-  document.getElementById("heroTitle").innerHTML=t.title;
-  document.getElementById("heroText").textContent=t.text;
-  document.getElementById("heroButton").textContent=t.button;
-  document.getElementById("trackTitle").textContent=t.track;
-  document.getElementById("trackText").textContent=t.hint;
-  document.getElementById("trackButton").textContent=t.trackButton;
-  document.documentElement.lang=language;
-}
-</script>
-</body>
-</html>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <script>
 const SUPABASE_URL = "https://uslxeqtfrprkspiyghmo.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_fecnsvNNKlZQuhlCdwBw2A_RCsMlqps";
+const parcelDatabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-const parcelDatabase = supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_ANON_KEY
-);
+document.getElementById("year").textContent = new Date().getFullYear();
 
-console.log("ParcelTrack database connection initialized.");
-</script>
-<script>
-(async function () {
-  const { data, error } = await parcelDatabase.rpc(
-    "track_shipment",
-    { p_tracking_code: "PT-TEST-0000" }
-  );
+// Theme switch
+const themeButton = document.getElementById("theme");
+themeButton.addEventListener("click", () => {
+  const light = document.body.classList.toggle("light");
+  themeButton.textContent = light ? "🌙" : "☀️";
+});
 
-  if (error) {
-    alert("Supabase error: " + error.message);
-  } else {
-    alert("Supabase connection successful!");
+// Basic language selection
+const words = {
+  en: {track:"Track shipment",services:"Our services",how:"How it works"},
+  fr: {track:"Suivre un colis",services:"Nos services",how:"Comment ça marche"},
+  es: {track:"Rastrear envío",services:"Nuestros servicios",how:"Cómo funciona"}
+};
+document.getElementById("language").addEventListener("change", event => {
+  const language = event.target.value;
+  const w = words[language] || words.en;
+  const links = document.querySelectorAll(".nav-links a");
+  links[0].textContent = w.track;
+  links[1].textContent = w.services;
+  links[2].textContent = w.how;
+});
+
+// Safe display of database content
+function addRow(parent, label, value) {
+  const row = document.createElement("div");
+  row.className = "result-row";
+  const l = document.createElement("span");
+  l.className = "result-label";
+  l.textContent = label;
+  const v = document.createElement("span");
+  v.className = "result-value";
+  v.textContent = value === null || value === undefined || value === "" ? "Not provided" : String(value);
+  row.append(l, v);
+  parent.appendChild(row);
+}
+
+document.getElementById("trackingForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  const code = document.getElementById("trackingCode").value.trim();
+  const result = document.getElementById("result");
+  const button = document.getElementById("trackButton");
+  if (!code) return;
+
+  button.disabled = true;
+  result.style.display = "block";
+  result.textContent = "Checking your tracking code...";
+
+  try {
+    const { data, error } = await parcelDatabase.rpc("track_shipment", {
+      p_tracking_code: code
+    });
+    if (error) throw error;
+
+    const shipment = Array.isArray(data) ? data[0] : data;
+    if (!shipment || shipment.error || shipment.message === "not_found") {
+      result.textContent = "No shipment was found for that tracking code.";
+      return;
+    }
+
+    result.replaceChildren();
+    const heading = document.createElement("h3");
+    heading.textContent = "Shipment details";
+    result.appendChild(heading);
+
+    addRow(result, "Shipment status", shipment.status);
+    addRow(result, "Recipient", shipment.recipient_name);
+    addRow(result, "Pickup location", shipment.pickup_location);
+    addRow(result, "Delivery location", shipment.delivery_location);
+    addRow(result, "Transport type", shipment.transport_type);
+    addRow(result, "Package description", shipment.package_description);
+    addRow(result, "Package weight", shipment.package_weight_kg == null ? null : shipment.package_weight_kg + " kg");
+    addRow(result, "Quantity", shipment.package_quantity);
+    addRow(result, "Expected arrival", shipment.expected_arrival);
+  } catch (error) {
+    console.error("ParcelTrack tracking error:", error);
+    result.textContent = "Unable to check the shipment right now. Please try again.";
+  } finally {
+    button.disabled = false;
   }
-})();
+});
 </script>
+</body>
+</html>
